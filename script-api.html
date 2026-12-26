@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Script API · Ryause Docs</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Ryause Docs</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="modules.html">Modules</a>
+    <a href="script-api.html" style="color:var(--accent)">Script API</a>
+    <a href="how-to.html">How-to</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="search"><input id="docs-search" type="search" placeholder="Search docs…"></span>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Script API</h4>
+    <a href="#overview">Overview</a><a href="#events">Events</a><a href="#packets">Packets</a>
+    <a href="#helpers">Helper classes</a><a href="#examples">Examples</a><a href="#security">Safety &amp; encryption</a>
+  </aside>
+  <main>
+    <h1>Script API</h1>
+    <p class="lead">Write Java modules that load into the Scripts category. Scripts are plain
+    <code>.java</code> files compiled at runtime against the bundled helper surface
+    (<code>ScriptDefaults</code> and its nested classes).</p>
+
+    <h2 id="overview">Overview</h2>
+    <ul>
+      <li>Location: <code>.minecraft/keystrokes/scripts/</code> — every <code>*.java</code> file is loaded on start (files starting with <code>_</code> are skipped).</li>
+      <li>The module name comes from the file name, or from a declared
+        <code>{@literal @}Name("...")</code>-style statement in the source when present.</li>
+      <li>Scripts appear in the <strong>Scripts</strong> category of the ClickGUI and toggle like any module.</li>
+      <li>Reload: restart the client (or use the Scripts manager reload).</li>
+      <li>Unsafe code (reflection escapes, process execution, classloader tricks) is blocked unless
+        <strong>Allow unsafe scripts</strong> is enabled in the Scripts settings.</li>
+    </ul>
+    <p>Scripts are a single Java file. You implement event handler methods with the exact names
+    below; Ryause dispatches them through reflective bridges. Event methods are optional —
+    implement only what you need.</p>
+
+    <h2 id="events">Events</h2>
+    <table>
+      <tr><th>Handler</th><th>When it fires</th><th>Arguments / return</th></tr>
+      <tr><td><code>onLoad</code></td><td>Once, right after the script compiles and registers.</td><td>—</td></tr>
+      <tr><td><code>onPreUpdate</code></td><td>Every client tick, before the motion packet.</td><td>—</td></tr>
+      <tr><td><code>onPreMotion</code></td><td>Before the player motion packet is sent.</td><td><code>PlayerState</code> (x, y, z, yaw, pitch, onGround, sprinting, sneaking) — mutate and return it via the array bridge.</td></tr>
+      <tr><td><code>onPostMotion</code></td><td>After the motion packet.</td><td>—</td></tr>
+      <tr><td><code>onPostPlayerInput</code></td><td>After player movement input is read.</td><td>—</td></tr>
+      <tr><td><code>onChat</code></td><td>On every chat message received.</td><td>formatted text + type; return <code>0</code> handling semantics per bridge (cancel support).</td></tr>
+      <tr><td><code>onMouse</code></td><td>Mouse button/wheel events (in GUI and in game).</td><td>button, pressed, x, y</td></tr>
+      <tr><td><code>onKey</code></td><td>Keyboard events.</td><td>key name, key code, pressed, inGui</td></tr>
+      <tr><td><code>onWorldJoin</code></td><td>An entity joins the world (including yourself on login).</td><td><code>Entity</code> wrapper</td></tr>
+      <tr><td><code>onRenderTick</code></td><td>Every frame render tick.</td><td>—</td></tr>
+      <tr><td><code>onRenderWorld</code></td><td>World rendering (3D overlays).</td><td>partialTicks</td></tr>
+      <tr><td><code>onGuiUpdate</code></td><td>While a GUI screen is open.</td><td>—</td></tr>
+      <tr><td><code>onPacketSent</code> / <code>onPacketReceived</code></td><td>Every outbound/inbound packet.</td><td>wrapped packet (<code>CPacket</code>/<code>SPacket</code>); return <code>false</code> to cancel.</td></tr>
+      <tr><td><code>getRotations</code></td><td>When Ryause asks the active module for silent rotations.</td><td>(yaw, pitch) → <code>float[]{yaw, pitch}</code> or null</td></tr>
+      <tr><td><code>getMovementYaw</code></td><td>Movement-direction math asks for the yaw.</td><td>current yaw → yaw</td></tr>
+      <tr><td><code>onAntiCheatFlag</code></td><td>A player flags on the AntiCheat module.</td><td>check name, <code>Entity</code></td></tr>
+      <tr><td><code>onBedWarsAlert</code></td><td>BedWars module raises an alert about a player.</td><td>message, <code>Entity</code></td></tr>
+      <tr><td><code>onLocRaw</code></td><td>Hypixel location raw response arrives.</td><td>—</td></tr>
+      <tr><td><code>onIRCMessage</code></td><td>An IRC message arrives.</td><td>text; return value gates display</td></tr>
+    </table>
+
+    <h2 id="packets">Packets</h2>
+    <p>Inbound and outbound packets are wrapped (<code>SPacket</code> / <code>CPacket</code>) so scripts can
+    inspect and cancel them without touching netty internals. Common wrappers mirror Mojang packet
+    names (<code>S08</code>, <code>S12</code>, <code>C03</code>, <code>C0A</code>, …). Returning
+    <code>false</code> from <code>onPacketSent</code>/<code>onPacketReceived</code> cancels the packet.</p>
+
+    <h2 id="helpers">Helper classes (<code>ScriptDefaults</code>)</h2>
+    <p>The runtime-compiled scripts link against <code>ScriptDefaults</code> and its nested helper classes.
+    The public surface is intentionally compact and stable:</p>
+    <table>
+      <tr><th>Class</th><th>Purpose</th></tr>
+      <tr><td><code>modules</code></td><td>Query/toggle other modules by name; check enabled state.</td></tr>
+      <tr><td><code>config</code></td><td>Read/write script settings and persisted values.</td></tr>
+      <tr><td><code>client</code></td><td>Client info: player, world, session, FPS, timer.</td></tr>
+      <tr><td><code>Entity</code> / <code>NetworkPlayer</code></td><td>Entity wrappers: position, distance, health, name, tab entry.</td></tr>
+      <tr><td><code>PlayerState</code></td><td>The pre-motion state object (position/rotation/onGround/sprint/sneak).</td></tr>
+      <tr><td><code>world</code> / <code>Block</code></td><td>Block lookups and world queries around the player.</td></tr>
+      <tr><td><code>inventory</code></td><td>Hotbar/inventory slot helpers.</td></tr>
+      <tr><td><code>render</code> / <code>blur</code> / <code>bloom</code></td><td>2D/3D drawing, text, boxes, blur and bloom effects.</td></tr>
+      <tr><td><code>gl</code> / <code>Image</code></td><td>Raw GL state and texture helpers.</td></tr>
+      <tr><td><code>keybinds</code></td><td>Key state queries (is-down checks).</td></tr>
+      <tr><td><code>util</code> / <code>Json</code> / <code>Response</code></td><td>Math/collection helpers, JSON parsing, HTTP response values.</td></tr>
+      <tr><td>Packet wrappers (<code>C03</code>, <code>S08</code>, …)</td><td>Typed fields for the packets scripts most often intercept.</td></tr>
+    </table>
+    <p>Helper method names in the shipped jar are obfuscated; the contracts above (events, packet
+    wrap/cancel, rotation and movement hooks) are the stable API. Prefer the documented handlers
+    over reflective escapes — the safety check will block the latter.</p>
+
+    <h2 id="examples">Examples</h2>
+    <h3>Log every chat message to the console</h3>
+    <pre><code>public class ChatLogger {
+    public void onChat(String formattedText, int type) {
+        // formattedText contains § color codes
+    }
+}</code></pre>
+    <h3>Cancel a specific outbound packet</h3>
+    <pre><code>public class PacketGate {
+    public boolean onPacketSent(Object packet) {
+        // return false to drop the packet
+        return true;
+    }
+}</code></pre>
+    <h3>Provide silent rotations</h3>
+    <pre><code>public class AimStub {
+    public float[] getRotations(float yaw, float pitch) {
+        return new float[] { yaw, pitch };
+    }
+}</code></pre>
+    <p>Save as <code>.minecraft/keystrokes/scripts/ChatLogger.java</code>, restart, and toggle
+    <strong>ChatLogger</strong> in the Scripts category.</p>
+
+    <h2 id="security">Safety &amp; encryption</h2>
+    <ul>
+      <li>Source is scanned before compiling. Blocked patterns include classloader/reflection escapes,
+        process execution and stack-walking tricks (<code>ScriptText.isSafe</code>).</li>
+      <li><strong>Allow unsafe scripts</strong> (Scripts settings) skips that check — only enable it for
+        code you trust completely.</li>
+      <li>Encrypted/packed scripts (<code>decrypt - "..."</code> payloads) are supported for distribution;
+        their load errors are hidden by design.</li>
+      <li>Scripts run with full client permissions once loaded — treat them like mods.</li>
+    </ul>
+  </main>
+</div>
+<footer class="footer">Ryause b2 documentation · AGPL-3.0 · <a href="https://github.com/SkidderiumX/Ryause-Docs">Source</a></footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>

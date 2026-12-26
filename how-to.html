@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How-to · Ryause Docs</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Ryause Docs</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="modules.html">Modules</a>
+    <a href="script-api.html">Script API</a>
+    <a href="how-to.html" style="color:var(--accent)">How-to</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="search"><input id="docs-search" type="search" placeholder="Search docs…"></span>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guides</h4>
+    <a href="#install">Install the client</a>
+    <a href="#launcher">Use the launcher</a>
+    <a href="#clickgui">ClickGUI &amp; binds</a>
+    <a href="#profiles">Profiles (official &amp; community)</a>
+    <a href="#accounts">Accounts (Microsoft login)</a>
+    <a href="#scripts">Write a script</a>
+    <a href="#console">In-game console</a>
+    <a href="#build">Build from source</a>
+    <a href="#publish">Publish a profile / payload</a>
+  </aside>
+  <main>
+    <h1>How-to guides</h1>
+    <p class="lead">Step-by-step for the common tasks.</p>
+
+    <h2 id="install">Install the client</h2>
+    <ol>
+      <li>Install <strong>Java 8</strong> (JDK or JRE 8 — newer JVMs will not run 1.8.9 correctly).</li>
+      <li>Install <strong>Forge 1.8.9-11.15.1.2318</strong> for your profile (e.g. with the Ryause Launcher, which handles this automatically).</li>
+      <li>Put the Ryause jar and <strong>OptiFine 1.8.9</strong> into <code>.minecraft/mods/</code>.</li>
+      <li>Launch the Forge profile. OptiFine must load — check the log for <code>OptiFineForgeTweaker</code> if the game crashes.</li>
+    </ol>
+
+    <h2 id="launcher">Use the Ryause Launcher</h2>
+    <p>The launcher (Rust, <a href="https://github.com/SkidderiumX/Ryause-Launcher">source</a>) manages
+    channels, accounts, RAM, Java and mods:</p>
+    <ol>
+      <li>Pick a channel — <strong>Release</strong> (stable) or <strong>Beta</strong> (daily builds).</li>
+      <li>In <strong>Settings</strong>, set Min/Max RAM and confirm Java 8 detection (it auto-detects).</li>
+      <li>Add an account in <strong>Accounts</strong> (Microsoft login or offline) and select it.</li>
+      <li>Press <strong>Launch</strong>. First run downloads Minecraft, Forge, libraries and assets; the game log streams into the <strong>Logs</strong> tab (searchable, Info/Warn/Error filters).</li>
+      <li>Add extra mod jars under Settings → custom mods; they are synced into <code>mods/</code> on launch. OptiFine is bundled by default.</li>
+    </ol>
+
+    <h2 id="clickgui">ClickGUI &amp; binds</h2>
+    <ul>
+      <li>Open with <strong>Right Shift</strong>.</li>
+      <li>Click a category, expand a module, drag sliders / toggle buttons.</li>
+      <li>Bind: middle-click (or the bind row) then press a key/mouse button; <code>Esc</code> clears.</li>
+      <li>Settings with mode-conditional visibility (e.g. Scaffold's mode-specific settings) appear only for the active mode.</li>
+    </ul>
+
+    <h2 id="profiles">Profiles (official &amp; community)</h2>
+    <ol>
+      <li><strong>Create:</strong> Profiles category → <em>Create profile</em>, name it (≤14 chars).</li>
+      <li><strong>Load/apply:</strong> <em>Load profiles</em>, then enable the profile — or double-click in the list.</li>
+      <li><strong>Official:</strong> Manager → <em>Browse online</em> (Ryause-Official-Profiles). Click once to install, again to apply.</li>
+      <li><strong>Community:</strong> Manager → <em>Browse user profiles</em> (Ryause-Community-Profiles). Same install/apply flow.</li>
+      <li><strong>Refresh:</strong> each browser has a refresh action to re-fetch its <code>index.json</code>.</li>
+    </ol>
+    <p>Profile files live in <code>.minecraft/keystrokes/profiles/</code>. Every download is
+    SHA-1-verified against the catalogue index before it is written.</p>
+
+    <h2 id="accounts">Accounts (Microsoft login)</h2>
+    <ol>
+      <li>In the launcher: <strong>Accounts → Login with Microsoft</strong>. Your browser opens the Microsoft sign-in.</li>
+      <li>The launcher uses a localhost redirect (<code>http://127.0.0.1:32145/callback</code>); after signing in you return to the launcher automatically. This needs a one-time Azure app Client ID — see the launcher README and paste it under Settings.</li>
+      <li>Offline accounts can also be added (name only) — premium servers will reject them.</li>
+      <li>The in-game account manager works the same way for session switching without restarting.</li>
+    </ol>
+
+    <h2 id="scripts">Write a script</h2>
+    <ol>
+      <li>Create <code>.minecraft/keystrokes/scripts/MyScript.java</code> (skip it by prefixing the file name with <code>_</code>).</li>
+      <li>Implement handlers like <code>onPreUpdate()</code>, <code>onPacketSent(packet)</code>, <code>getRotations(...)</code> — see the <a href="script-api.html">Script API</a>.</li>
+      <li>Restart the client; toggle it in the <strong>Scripts</strong> category.</li>
+      <li>Keep it safe: avoid reflection/classloader escapes, or the loader will block it (enable <em>Allow unsafe scripts</em> only for code you trust).</li>
+    </ol>
+
+    <h2 id="console">In-game console</h2>
+    <p>The client ships a command console (open it from the GUI module). Useful families:</p>
+    <ul>
+      <li><code>profiles</code> — list local profiles.</li>
+      <li><code>profiles online [list|refresh|open|repo|get|apply]</code> — official catalogue from chat.</li>
+      <li><code>profiles community</code> / <code>profiles official</code> — open the respective browser.</li>
+      <li><code>help</code> — full command list, including module-specific commands.</li>
+    </ul>
+
+    <h2 id="build">Build from source</h2>
+    <pre><code>cd Ryause
+.\Build.bat            :: release jar -> Ryause-Build\&lt;MMddyy&gt;\
+.\Buildbeta.bat        :: beta jar   -> Beta-builds\&lt;MMddyy&gt;\
+cargo build --release  :: (in Ryause Launcher) -> the launcher exe</code></pre>
+    <p>Requirements: JDK 8 for the client, Rust (stable) for the launcher.
+    The daily <code>Compress-Builds.ps1</code> workflow zips yesterday's build folders and,
+    on the 1st of the month, rolls them into monthly archives.</p>
+
+    <h2 id="publish">Publish a profile / payload</h2>
+    <h3>Profile (community catalogue)</h3>
+    <ol>
+      <li>Export the profile (Manager → Create profile) and copy the file to <code>profiles/&lt;name&gt;.json</code> in the
+        <a href="https://github.com/SkidderiumX/Ryause-Community-Profiles">Ryause-Community-Profiles</a> repo (name ≤ 14 chars).</li>
+      <li>Add an entry to <code>index.json</code> and set <code>sha1</code> to <code>Get-FileHash profiles\&lt;name&gt;.json -Algorithm SHA1</code>.</li>
+      <li>Open a pull request. Maintainers review before it goes live.</li>
+    </ol>
+    <h3>Payload (launcher channel)</h3>
+    <ol>
+      <li>Build the client, then create a GitHub Release in <a href="https://github.com/SkidderiumX/Ryause-Versions">Ryause-Versions</a> with the jar (<code>release-&lt;id&gt;</code> or <code>beta-&lt;id&gt;</code> tag).</li>
+      <li>Update <code>release.json</code>/<code>beta.json</code>: <code>latest</code> + <code>versions</code> entry with the asset URL (encode <code>+</code> as <code>%2B</code>) and SHA-256.</li>
+      <li>Commit and push — the launcher picks it up within its cache window.</li>
+    </ol>
+  </main>
+</div>
+<footer class="footer">Ryause b2 documentation · AGPL-3.0 · <a href="https://github.com/SkidderiumX/Ryause-Docs">Source</a></footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>

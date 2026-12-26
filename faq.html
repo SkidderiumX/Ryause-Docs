@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · Ryause Docs</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Ryause Docs</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="modules.html">Modules</a>
+    <a href="script-api.html">Script API</a>
+    <a href="how-to.html">How-to</a>
+    <a href="faq.html" style="color:var(--accent)">FAQ</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="search"><input id="docs-search" type="search" placeholder="Search docs…"></span>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>FAQ</h4>
+    <a href="#install">Install &amp; launch</a>
+    <a href="#crashes">Crashes</a>
+    <a href="#usage">Using the client</a>
+    <a href="#performance">Performance</a>
+    <a href="#safety">Safety</a>
+  </aside>
+  <main>
+    <h1>FAQ</h1>
+    <p class="lead">Common questions and fixes.</p>
+
+    <h2 id="install">Install &amp; launch</h2>
+    <div class="faq-item" data-search="install forge optifine mods folder">
+      <h3>Where do the jars go?</h3>
+      <p><code>.minecraft/mods/</code> — Ryause, OptiFine 1.8.9 and any extra mods. Forge 1.8.9-11.15.1.2318 must be the loaded profile.</p>
+    </div>
+    <div class="faq-item" data-search="java 8 jre jdk version wrong">
+      <h3>The game launches with the wrong Java / crashes instantly</h3>
+      <p>1.8.9 needs <strong>Java 8</strong>. Newer JVMs break LWJGL 2 and Forge 1.8.9. The launcher auto-detects a Java 8 install; otherwise point it at your JDK/JRE 8 <code>java.exe</code> in Settings.</p>
+    </div>
+    <div class="faq-item" data-search="release beta channel difference">
+      <h3>Release vs Beta?</h3>
+      <p>Release is the stable channel; Beta gets daily builds (possibly unstable). Switch any time in the launcher — payloads cache per channel/build.</p>
+    </div>
+
+    <h2 id="crashes">Crashes</h2>
+    <div class="faq-item" data-search="crash mixin apply ItemRenderer optifine">
+      <h3><code>Mixin apply failed … Invalid index in non-static variable modifier</code>, then <code>NoClassDefFoundError: ItemRenderer</code></h3>
+      <p>That means the jar in <code>mods/</code> is stale/broken (a known bug in an older build's equip-reset modifier index). Update the client jar to the latest build and relaunch. If it persists, check that only one Ryause jar is in <code>mods/</code>.</p>
+    </div>
+    <div class="faq-item" data-search="crash NullPointerException ticking entity swing">
+      <h3><code>NullPointerException</code> in <code>getArmSwingAnimationEnd</code> while in-world</h3>
+      <p>Fixed in later builds (the swing-speed inject must run at RETURN, not HEAD). Update the jar.</p>
+    </div>
+    <div class="faq-item" data-search="patcher expecting non-empty class data vanilla jar corrupt">
+      <h3><code>Patcher expecting non-empty class data file … your vanilla jar may be corrupt</code></h3>
+      <p>The vanilla 1.8.9 client jar is missing from the classpath. In the Ryause Launcher this means the Forge version didn't inherit the vanilla jar — update the launcher, or launch via a normal Forge profile where the vanilla jar is present.</p>
+    </div>
+    <div class="faq-item" data-search="openal no sound silent">
+      <h3>No sound / “Could not locate OpenAL library”</h3>
+      <p>Usually harmless (the game switches to silent mode). If you need audio, reinstall Java 8 and check the natives were extracted next to the version folder.</p>
+    </div>
+    <div class="faq-item" data-search="login redirect uri mismatch microsoft">
+      <h3>Microsoft login: redirect URI mismatch</h3>
+      <p>The Azure app's redirect URI must be exactly <code>http://127.0.0.1:32145/callback</code> under the <em>Mobile and desktop applications</em> platform. Paste that app's Application (client) ID into launcher Settings.</p>
+    </div>
+
+    <h2 id="usage">Using the client</h2>
+    <div class="faq-item" data-search="open clickgui right shift gui key">
+      <h3>How do I open the ClickGUI?</h3>
+      <p>Right Shift by default. Categories expand on click; binds are set from the bind row at the bottom of each module.</p>
+    </div>
+    <div class="faq-item" data-search="module does nothing no effect scaffold test">
+      <h3>A module is enabled but does nothing</h3>
+      <p>Check the obvious preconditions first (e.g. Animations only change the *blocking* pose and swing speed — swing/dig and hold-RMB blocking to see it; Scaffold needs blocks in hand and a valid target). If a switcher module (Scaffold/Clutch) seems inert, confirm the <strong>Mode</strong> slider — Classic and Modern show different settings and logic.</p>
+    </div>
+    <div class="faq-item" data-search="profile download checksum mismatch sha1">
+      <h3>Profile download fails with a checksum mismatch</h3>
+      <p>The catalogue index may be minutes behind a fresh push (CDN caching). The client asks the GitHub API for the current hash before giving up; if it still fails, press Refresh and retry.</p>
+    </div>
+    <div class="faq-item" data-search="script blocked unsafe code">
+      <h3>“Script blocked, unsafe code detected”</h3>
+      <p>Your script uses a blocked pattern (reflection/classloader escapes, process execution, …). Rewrite it against the documented API, or enable <em>Allow unsafe scripts</em> only for code you fully trust.</p>
+    </div>
+
+    <h2 id="performance">Performance</h2>
+    <div class="faq-item" data-search="fps low lag stutter optifine">
+      <h3>Low FPS / stutter</h3>
+      <p>Make sure OptiFine is loaded (log shows <code>OptiFineForgeTweaker</code>), raise Max RAM in the launcher (2–4 GB is plenty for 1.8.9), and prefer Release over Beta if a daily build misbehaves.</p>
+    </div>
+    <div class="faq-item" data-search="ram memory settings java">
+      <h3>How much RAM should I set?</h3>
+      <p>2 GB is comfortable for vanilla + this client; 4 GB if you use heavy shaders/resource packs. Min RAM only affects startup smoothing — keep Max as your real budget.</p>
+    </div>
+
+    <h2 id="safety">Safety</h2>
+    <div class="faq-item" data-search="ban watchdog anticheat risk">
+      <h3>Is this bannable?</h3>
+      <p>Any third-party client can be detected by server anti-cheats (Watchdog included). Blatant settings (KillAura multipliers, reach, scaffold modes) carry real ban risk — use closet settings on protected servers, and never on servers whose rules forbid it.</p>
+    </div>
+    <div class="faq-item" data-search="is website login required account">
+      <h3>Do I need the website/Discord login?</h3>
+      <p>No. The client works fully offline. The website login is optional (it creates your profile row and unlocks community features later).</p>
+    </div>
+    <div class="faq-item" data-search="where are my files config profiles saves">
+      <h3>Where are my settings/profiles/saves?</h3>
+      <p>Under <code>.minecraft/keystrokes/</code> (profiles, scripts, config). Launcher saves accounts/settings under <code>%APPDATA%\RyauseLauncher\</code>; game saves live in the game directory you picked.</p>
+    </div>
+  </main>
+</div>
+<footer class="footer">Ryause b2 documentation · AGPL-3.0 · <a href="https://github.com/SkidderiumX/Ryause-Docs">Source</a></footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>
