@@ -1,4 +1,6 @@
-import json, pathlib, html
+import json, pathlib, html, sys
+sys.path.insert(0, r"C:\Users\dinhv\AppData\Local\Temp\opencode")
+import docs_content as C
 
 DATA = json.loads(pathlib.Path(r"C:\Users\dinhv\AppData\Local\Temp\opencode\docs_modules.json").read_text(encoding="utf-8"))
 OUT = pathlib.Path(r"C:\Users\dinhv\IdeaProjects\Ryause\Ryause Docs")
@@ -47,7 +49,8 @@ def setting_line(s):
         return f'<li><code>{name}</code> (slider{extra})</li>'
     return f'<li><code>{name}</code></li>'
 
-def module_card(m):
+def module_card(m, cat):
+    name = m.get("name") or "?"
     desc = ""
     for s in m["settings"]:
         if s["type"] == "desc":
@@ -55,12 +58,33 @@ def module_card(m):
             break
     settings = [s for s in m["settings"] if s["type"] != "desc"]
     items = "".join(setting_line(s) for s in settings) or '<li><span class="opts">No settings — toggle with its keybind.</span></li>'
-    search = ((m.get("name") or "?") + " " + (m.get("cls") or "") + " " + " ".join(s["name"] for s in settings)).lower()
+    spec = C.SPECIFIC.get(name)
+    purpose = spec[0] if spec else C.PURPOSE.get(cat, "Ryause module.")
+    if name == "Scaffold":
+        purpose = ("Bridges gaps automatically by placing blocks under you as you walk. "
+                   "Mode slider switches between Classic (original Scaffold + Snap telly/keep-Y/fast modes, "
+                   "fake rotations, editable block counter) and Modern (raven-bS port: Telly Short/Long, "
+                   "Keep Y A/B, sprint policy, ice-aware slot selection).")
+    how = spec[1] if spec else C.HOW.get(cat, "Enable it in the ClickGUI and adjust its settings.")
+    if name == "Scaffold":
+        how = ("Mode → Classic or Modern first. Classic: set Rotation (Strict/Smooth/Snap…), enable Tower/SafeWalk as needed, "
+               "hold blocks and walk at an edge. Modern: set Telly/Keep Y, optionally Sneak, drag the counter via Edit position. "
+               "Bind the module if you toggle it mid-bridge.")
+    recommend = spec[2] if spec else C.RECOMMEND.get(cat, "Start from defaults; change one setting at a time.")
+    if name == "Scaffold":
+        recommend = ("Classic: Rotation Strict/Smooth, Fast scaffold off, Multi-place on. Modern: Telly Short, "
+                     "Sprint on, Rotation (fake) Smooth, Edge distance 0.13 / Sneak delay 80 ms. "
+                     "Raise speeds only on practice/singleplayer first.")
+    search = ((name) + " " + (m.get("cls") or "") + " " + purpose + " " + " ".join(s["name"] for s in settings)).lower()
     badge = '<span class="badge">lite</span>' if m.get("lite") else ""
     return (f'<div class="module-card" data-search="{esc(search)}">'
-            f'<h3>{esc(m.get("name") or "?")}{badge}</h3>'
+            f'<h3>{esc(name)}{badge}</h3>'
             f'<div class="meta">internal id <code>{esc(m.get("cls") or "?")}</code></div>'
-            f'{desc}<ul>{items}</ul></div>')
+            f'{desc}'
+            f'<p><strong>Purpose:</strong> {esc(purpose)}</p>'
+            f'<p><strong>How to use:</strong> {esc(how)}</p>'
+            f'<p><strong>Recommended:</strong> {esc(recommend)}</p>'
+            f'<ul>{items}</ul></div>')
 
 def page(title, body, active="modules"):
     nav = [("index.html", "Home"), ("modules.html", "Modules"), ("script-api.html", "Script API"),
@@ -71,8 +95,7 @@ def page(title, body, active="modules"):
     side = ""
     for cat in CAT_ORDER:
         if cat not in DATA["categories"]: continue
-        items = "".join(f'<a href="#cat-{cat}">{CAT_LABELS.get(cat, cat)}</a>' for _ in [0])
-        side += f'<h4>{CAT_LABELS.get(cat, cat)}</h4>' + items
+        side += f'<h4><a href="#cat-{cat}">{CAT_LABELS.get(cat, cat)}</a></h4>'
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -103,7 +126,7 @@ sections = []
 for cat in CAT_ORDER:
     mods = DATA["categories"].get(cat)
     if not mods: continue
-    cards = "".join(module_card(m) for m in mods)
+    cards = "".join(module_card(m, cat) for m in mods)
     sections.append(
         f'<section id="cat-{cat}" data-search-section><h2>{CAT_LABELS.get(cat, cat)} '
         f'<span class="opts">({len(mods)})</span></h2><p class="lead">{esc(CAT_INTRO.get(cat, ""))}</p>{cards}</section>')
