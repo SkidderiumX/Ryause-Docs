@@ -1,9 +1,10 @@
 import json, pathlib, html, sys
-sys.path.insert(0, r"C:\Users\dinhv\AppData\Local\Temp\opencode")
+TOOLS = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
 import docs_content as C
 
-DATA = json.loads(pathlib.Path(r"C:\Users\dinhv\AppData\Local\Temp\opencode\docs_modules.json").read_text(encoding="utf-8"))
-OUT = pathlib.Path(r"C:\Users\dinhv\IdeaProjects\Ryause\Ryause Docs")
+DATA = json.loads(TOOLS.joinpath("docs_modules.json").read_text(encoding="utf-8"))
+OUT = TOOLS.parent
 CAT_LABELS = {
     "combat": "Combat", "movement": "Movement", "player": "Player", "world": "World",
     "render": "Render", "network": "Network", "minigames": "Minigames", "other": "Other",

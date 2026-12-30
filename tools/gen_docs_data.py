@@ -7,8 +7,8 @@ mods = [m for m in mods if m]
 # lite module settings come from Java constructors, not modules.json.
 LITE_SETTINGS = {
     "Scaffold": [],  # classic settings are in modules.json (shared entry); modern delegate settings:
-    "Animations Test": [
-        ("mode", "Mode", ["NONE", "1.7", "SMOOTH", "SPIN", "STAB", "SWONG", "WOOD", "SIGMA", "RHYS", "CHILL", "EXHIBITION", "KOMOREBI", "ALLAH"]),
+    "Animations": [
+        ("mode", "Mode", ["NONE", "1.7", "SMOOTH", "SPIN", "STAB", "SWONG", "WOOD", "SIGMA", "RHYS", "CHILL", "EXHIBITION", "KOMOREBI", "ALLAH", "ETB", "DORTWARE", "PLAIN", "AVATAR", "SWANG", "SWANK", "STYLES", "NUDGE", "PUNCH", "JIGSAW", "ROTATE", "LUCKY", "WIZZARD", "LENNOX", "SLIDE", "Stella", "Shred", "1.7B"]),
         ("toggle", "No rot effect", None), ("toggle", "No equip reset", None),
         ("slider", "Swing speed", None),
         ("group", "Offset settings", None), ("slider", "Offset X", None), ("slider", "Offset Y", None), ("slider", "Offset Z", None),
@@ -59,7 +59,7 @@ for m in mods:
     })
 
 total_settings = sum(len(m["settings"]) for v in by_cat.values() for m in v)
-pathlib.Path(r"C:\Users\dinhv\AppData\Local\Temp\opencode\docs_modules.json").write_text(
+pathlib.Path(__file__).resolve().parent.joinpath("docs_modules.json").write_text(
     json.dumps({"categories": by_cat, "total": len(mods), "totalSettings": total_settings}, indent=1, ensure_ascii=False),
     encoding="utf-8")
 print("modules:", len(mods), "settings:", total_settings)
